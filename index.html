@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퍼스트 클래스 노마드 계산기</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#0f1b2d;color:#f2ead8}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 32px}
+  h1{font-size:22px;margin:4px 0 2px} .sub{color:#c9b98a;font-size:13px;margin-bottom:16px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .tabs button{padding:12px 8px;border:1px solid #c9b98a;background:transparent;color:#f2ead8;border-radius:10px;font-size:14px;cursor:pointer}
+  .tabs button.on{background:#c9b98a;color:#0f1b2d;font-weight:700}
+  .panel{display:none;background:#16263e;border-radius:14px;padding:18px}
+  .panel.on{display:block}
+  .panel h2{font-size:18px;margin:0 0 4px} .ref{color:#9fb0c3;font-size:12px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:#c9d4e2;margin:12px 0 4px}
+  input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #35506f;background:#0f1b2d;color:#fff;font-size:16px}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:#c9d4e2}
+  .chk input{width:auto}
+  .result{margin-top:18px;background:#0f1b2d;border:1px solid #c9b98a;border-radius:12px;padding:14px;line-height:1.7;font-size:14px}
+  .result b{color:#e8cf8f;font-size:16px}
+  .note{color:#9fb0c3;font-size:12px;line-height:1.6;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>퍼스트 클래스 노마드 계산기</h1>
+  <div class="sub">돈을 더 쓴 게 아닙니다 — 구조를 바꾸는 계산</div>
+  <div class="tabs">
+    <button data-p="p1" class="on">마일 목표 기간</button>
+    <button data-p="p2">연회비 본전</button>
+    <button data-p="p3">호텔 등급 유지 비용</button>
+    <button data-p="p4">포인트와 현금 비교</button>
+  </div>
+
+  <section class="panel on" id="p1">
+    <h2>내 소비로 언제 첫 비즈니스를 탈까</h2>
+    <div class="ref">대한항공 평수기 편도 기준 동남아 35,000 / 미주·유럽 62,500 / 장거리 일등석 80,000마일. 쓴 마일을 뺀 잔고가 아니라 누적 적립으로 기간을 잽니다.</div>
+    <label>한 달 카드 사용액 (원)</label><input id="m_spend" type="number" value="1500000">
+    <label>그중 마일이 안 쌓이는 고정비 (원)</label><input id="m_fixed" type="number" value="0">
+    <label>적립률</label>
+    <select id="m_rate"><option value="1000">1,000원당 1마일 (대한항공 전용 카드)</option><option value="1500">1,500원당 1마일 (항공 전용이 아닌 카드)</option></select>
+    <label>지금 가진 마일</label><input id="m_have" type="number" value="0">
+    <label>발급 보너스 마일</label><input id="m_bonus" type="number" value="0">
+    <label>함께 탈 사람 수</label><input id="m_people" type="number" value="1" min="1">
+    <label class="chk"><input id="m_peak" type="checkbox"> 성수기 (필요 마일 1.5배)</label>
+    <div class="result" id="m_out"></div>
+  </section>
+
+  <section class="panel" id="p2">
+    <h2>이 카드, 연회비만큼은 뽑고 있을까</h2>
+    <div class="ref">실제로 쓸 숙박권만 넣으세요(못 쓰면 0원). 라운지·조식은 원래 돈 내고 먹었을 횟수만, 마일은 실제 쓴 마일만 세세요.</div>
+    <label>연회비 (원)</label><input id="f_fee" type="number" value="1000000">
+    <label>숙박권으로 아낀 값 (원)</label><input id="f_hotel" type="number" value="0">
+    <label>라운지·조식 등으로 아낀 값 (원)</label><input id="f_lounge" type="number" value="0">
+    <label>마일 적립으로 아낀 값 (원)</label><input id="f_mile" type="number" value="0">
+    <label>그 밖의 혜택 합계 (원)</label><input id="f_etc" type="number" value="0">
+    <div class="result" id="f_out"></div>
+  </section>
+
+  <section class="panel" id="p3">
+    <h2>올해 등급을 채우려면 얼마가 들까</h2>
+    <div class="ref">1박을 2박으로 쳐 주는 행사는 2024~2025년 방식이며, 2026년에는 브랜드당 보너스 1박으로 줄었습니다.</div>
+    <label>목표 등급 (박)</label>
+    <select id="h_target"><option value="50">메리어트 플래티넘 50박</option><option value="25">골드 25박</option><option value="75">티타늄 75박</option></select>
+    <label>카드로 받는 박수</label><input id="h_card" type="number" value="15">
+    <label>원래 묵을 박수</label><input id="h_plan" type="number" value="0">
+    <label class="chk"><input id="h_double" type="checkbox"> 1박을 2박으로 쳐 주는 행사 적용</label>
+    <label>추가로 묵을 호텔 1박 (원)</label><input id="h_price" type="number" value="60000">
+    <label>항공·교통비 합계 (원)</label><input id="h_trans" type="number" value="0">
+    <label>숙박 실적 카드의 연회비 (원)</label><input id="h_fee" type="number" value="0">
+    <label>등급으로 받는 조식 횟수 (1년)</label><input id="h_bf_n" type="number" value="0">
+    <label>조식 1회의 값 (원)</label><input id="h_bf_v" type="number" value="0">
+    <label>등급으로 받는 라운지 횟수 (1년)</label><input id="h_lg_n" type="number" value="0">
+    <label>라운지 1회의 값 (원)</label><input id="h_lg_v" type="number" value="0">
+    <label>그 밖의 혜택 합계 (원)</label><input id="h_etc" type="number" value="0">
+    <div class="result" id="h_out"></div>
+  </section>
+
+  <section class="panel" id="p4">
+    <h2>포인트로 낼까, 현금으로 낼까</h2>
+    <div class="ref">1점의 값은 호텔 포인트 7~10원, 항공 마일 15원 안팎을 넣어 보세요.</div>
+    <label>현금으로 내면 (원)</label><input id="p_cash" type="number" value="700000">
+    <label>포인트로 내면 (점)</label><input id="p_pts" type="number" value="60000">
+    <label>포인트로 낼 때 추가로 내는 돈 (세금·수수료, 원)</label><input id="p_extra" type="number" value="0">
+    <label>내 포인트 1점의 값 (원)</label><input id="p_unit" type="number" value="10">
+    <div class="result" id="p_out"></div>
+  </section>
+
+  <p class="note">책의 표와 같은 방법으로 계산합니다. 입력한 숫자는 저장·전송되지 않습니다. 실제 발권·예약 전 공식 안내를 확인하세요. 기준 2026년 12월.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?0:v};
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const yrs=m=>m<=0?'지금 바로':(m<12?m+'개월':'약 '+Math.floor(m/12)+'년'+(m%12?' '+m%12+'개월':''));
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.p).classList.add('on');
+});
+function calcMile(){
+  const monthly=Math.max(0,num('m_spend')-num('m_fixed'))/num('m_rate');
+  const start=num('m_have')+num('m_bonus');
+  const mult=Math.max(1,num('m_people'))*($('m_peak').checked?1.5:1);
+  const targets=[['동남아 비즈니스 편도',35000],['미주·유럽 비즈니스 편도',97500],['장거리 일등석 편도',177500]];
+  if(monthly<=0){$('m_out').innerHTML='마일이 쌓이는 사용액이 있어야 계산할 수 있습니다.';return}
+  const months=t=>Math.max(0,Math.ceil((t*mult-start)/monthly));
+  $('m_out').innerHTML='<b>첫 비즈니스는 '+yrs(months(35000))+' 뒤</b><br>한 해 적립 '+Math.round(monthly*12).toLocaleString('ko-KR')+'마일 · 5년 뒤 '+(Math.round(start+monthly*60)).toLocaleString('ko-KR')+'마일<br>'
+    +targets.map(([n,t])=>n+' 누적 '+(t*mult).toLocaleString('ko-KR')+'마일 · '+yrs(months(t))).join('<br>');
+}
+function calcFee(){
+  const fee=num('f_fee'),sum=num('f_hotel')+num('f_lounge')+num('f_mile')+num('f_etc'),diff=sum-fee;
+  $('f_out').innerHTML=(diff>=0?'<b>연회비를 '+won(diff)+' 넘게 뽑고 있습니다</b>':'<b>아직 '+won(-diff)+'이 모자랍니다</b>')
+    +'<br>혜택 합계 '+won(sum)+' · 연회비 '+won(fee)+' · 차액 '+(diff<0?'−':'')+won(Math.abs(diff));
+}
+function calcHotel(){
+  const remain=Math.max(0,num('h_target')-num('h_card')-num('h_plan'));
+  const nights=$('h_double').checked?Math.ceil(remain/2):remain;
+  const stay=nights*num('h_price'),cost=stay+num('h_trans')+num('h_fee');
+  const benefit=num('h_bf_n')*num('h_bf_v')+num('h_lg_n')*num('h_lg_v')+num('h_etc');
+  $('h_out').innerHTML='<b>더 잘 밤 '+nights+'박 · 드는 돈 '+won(cost)+'</b><br>목표까지 남은 실적 '+remain+'박 · 숙박비 '+won(stay)
+    +' · 항공·교통비 '+won(num('h_trans'))+' · 비용 합계 '+won(cost)
+    +(benefit>0?'<br>등급 혜택 '+won(benefit)+' · '+(benefit>=cost?'혜택이 비용보다 '+won(benefit-cost)+' 많습니다':'비용이 혜택보다 '+won(cost-benefit)+' 많습니다')
+               :'<br>조식·라운지 횟수를 넣으면 혜택과 비교해 남는지 계산합니다.');
+}
+function calcPoint(){
+  const cash=num('p_cash'),val=num('p_pts')*num('p_unit'),extra=num('p_extra'),diff=cash-(val+extra);
+  $('p_out').innerHTML=(diff>=0?'<b>포인트로 내는 쪽이 '+won(diff)+' 이득입니다</b>':'<b>현금으로 내는 쪽이 '+won(-diff)+' 이득입니다</b>')
+    +'<br>현금 '+won(cash)+' · 포인트의 값 '+won(val)+' · 추가로 내는 돈 '+won(extra)+' · 차액 '+(diff<0?'−':'+')+won(Math.abs(diff));
+}
+const all=()=>{calcMile();calcFee();calcHotel();calcPoint()};
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',all));
+all();
+</script>
+</body>
+</html>
